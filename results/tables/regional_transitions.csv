@@ -1,0 +1,133 @@
+region,from_category,to_category,num_transitions,probability
+Midwest,Good,Good,205251,0.8162371748985923
+Midwest,Good,Hazardous,0,0
+Midwest,Good,Moderate,45651,0.18154378429968981
+Midwest,Good,Unhealthy,25,9.941939075797344e-5
+Midwest,Good,Unhealthy for Sensitive Groups,532,0.0021156446353296746
+Midwest,Good,Very Unhealthy,1,3.976775630318937e-6
+Midwest,Moderate,Good,45365,0.3319552173276745
+Midwest,Moderate,Hazardous,0,0
+Midwest,Moderate,Moderate,88068,0.6444314356797892
+Midwest,Moderate,Unhealthy,191,0.0013976291526415924
+Midwest,Moderate,Unhealthy for Sensitive Groups,3028,0.02215717839894629
+Midwest,Moderate,Very Unhealthy,8,5.853944094833894e-5
+Midwest,Unhealthy,Good,46,0.10526315789473684
+Midwest,Unhealthy,Hazardous,0,0
+Midwest,Unhealthy,Moderate,185,0.4233409610983982
+Midwest,Unhealthy,Unhealthy,47,0.10755148741418764
+Midwest,Unhealthy,Unhealthy for Sensitive Groups,156,0.35697940503432496
+Midwest,Unhealthy,Very Unhealthy,3,0.006864988558352402
+Midwest,Unhealthy for Sensitive Groups,Good,801,0.16201456310679613
+Midwest,Unhealthy for Sensitive Groups,Hazardous,0,0
+Midwest,Unhealthy for Sensitive Groups,Moderate,2746,0.55542071197411
+Midwest,Unhealthy for Sensitive Groups,Unhealthy,173,0.03499190938511327
+Midwest,Unhealthy for Sensitive Groups,Unhealthy for Sensitive Groups,1217,0.2461569579288026
+Midwest,Unhealthy for Sensitive Groups,Very Unhealthy,7,0.0014158576051779936
+Midwest,Very Unhealthy,Good,2,0.10526315789473684
+Midwest,Very Unhealthy,Hazardous,0,0
+Midwest,Very Unhealthy,Moderate,11,0.5789473684210527
+Midwest,Very Unhealthy,Unhealthy,3,0.15789473684210525
+Midwest,Very Unhealthy,Unhealthy for Sensitive Groups,3,0.15789473684210525
+Midwest,Very Unhealthy,Very Unhealthy,0,0
+Northeast,Good,Good,138623,0.841812815779246
+Northeast,Good,Hazardous,0,0
+Northeast,Good,Moderate,25591,0.15540589778468714
+Northeast,Good,Unhealthy,34,2.0647104547221143e-4
+Northeast,Good,Unhealthy for Sensitive Groups,423,0.0025687427127866302
+Northeast,Good,Very Unhealthy,1,6.072677808006218e-6
+Northeast,Moderate,Good,25588,0.34132806872448845
+Northeast,Moderate,Hazardous,0,0
+Northeast,Moderate,Moderate,47423,0.6325934423605368
+Northeast,Moderate,Unhealthy,126,0.001680761945415255
+Northeast,Moderate,Unhealthy for Sensitive Groups,1828,0.024384387589040366
+Northeast,Moderate,Very Unhealthy,1,1.3339380519168689e-5
+Northeast,Unhealthy,Good,22,0.06232294617563739
+Northeast,Unhealthy,Hazardous,0,0
+Northeast,Unhealthy,Moderate,160,0.45325779036827196
+Northeast,Unhealthy,Unhealthy,62,0.17563739376770537
+Northeast,Unhealthy,Unhealthy for Sensitive Groups,106,0.3002832861189802
+Northeast,Unhealthy,Very Unhealthy,3,0.0084985835694051
+Northeast,Unhealthy for Sensitive Groups,Good,435,0.1384909264565425
+Northeast,Unhealthy for Sensitive Groups,Hazardous,0,0
+Northeast,Unhealthy for Sensitive Groups,Moderate,1796,0.5717924227952881
+Northeast,Unhealthy for Sensitive Groups,Unhealthy,129,0.041069723018147083
+Northeast,Unhealthy for Sensitive Groups,Unhealthy for Sensitive Groups,781,0.24864692773002228
+Northeast,Unhealthy for Sensitive Groups,Very Unhealthy,0,0
+Northeast,Very Unhealthy,Good,1,0.2
+Northeast,Very Unhealthy,Hazardous,0,0
+Northeast,Very Unhealthy,Moderate,1,0.2
+Northeast,Very Unhealthy,Unhealthy,1,0.2
+Northeast,Very Unhealthy,Unhealthy for Sensitive Groups,2,0.4
+Northeast,Very Unhealthy,Very Unhealthy,0,0
+South,Good,Good,288319,0.7990195127493827
+South,Good,Hazardous,1,2.7713037044016617e-6
+South,Good,Moderate,72093,0.199791597961429
+South,Good,Unhealthy,21,5.8197377792434894e-5
+South,Good,Unhealthy for Sensitive Groups,405,0.001122378000282673
+South,Good,Very Unhealthy,2,5.542607408803323e-6
+South,Hazardous,Good,1,0.3333333333333333
+South,Hazardous,Hazardous,0,0
+South,Hazardous,Moderate,2,0.6666666666666666
+South,Hazardous,Unhealthy,0,0
+South,Hazardous,Unhealthy for Sensitive Groups,0,0
+South,Hazardous,Very Unhealthy,0,0
+South,Moderate,Good,72039,0.30844026562881327
+South,Moderate,Hazardous,2,8.563146785180618e-6
+South,Moderate,Moderate,157458,0.6741679832504849
+South,Moderate,Unhealthy,239,0.001023296040829084
+South,Moderate,Unhealthy for Sensitive Groups,3814,0.01632992091933944
+South,Moderate,Very Unhealthy,7,2.9971013748132164e-5
+South,Unhealthy,Good,29,0.04434250764525994
+South,Unhealthy,Hazardous,0,0
+South,Unhealthy,Moderate,260,0.39755351681957185
+South,Unhealthy,Unhealthy,126,0.1926605504587156
+South,Unhealthy,Unhealthy for Sensitive Groups,228,0.3486238532110092
+South,Unhealthy,Very Unhealthy,11,0.016819571865443424
+South,Unhealthy for Sensitive Groups,Good,414,0.06686046511627906
+South,Unhealthy for Sensitive Groups,Hazardous,0,0
+South,Unhealthy for Sensitive Groups,Moderate,3768,0.6085271317829457
+South,Unhealthy for Sensitive Groups,Unhealthy,253,0.04085917312661499
+South,Unhealthy for Sensitive Groups,Unhealthy for Sensitive Groups,1743,0.2814922480620155
+South,Unhealthy for Sensitive Groups,Very Unhealthy,14,0.0022609819121447027
+South,Very Unhealthy,Good,4,0.10526315789473684
+South,Very Unhealthy,Hazardous,0,0
+South,Very Unhealthy,Moderate,5,0.13157894736842105
+South,Very Unhealthy,Unhealthy,17,0.4473684210526316
+South,Very Unhealthy,Unhealthy for Sensitive Groups,8,0.21052631578947367
+South,Very Unhealthy,Very Unhealthy,4,0.10526315789473684
+West,Good,Good,304966,0.8666318080807507
+West,Good,Hazardous,37,1.051441042574837e-4
+West,Good,Moderate,46148,0.13114027360200967
+West,Good,Unhealthy,108,3.0690711512995243e-4
+West,Good,Unhealthy for Sensitive Groups,616,0.0017505072492597286
+West,Good,Very Unhealthy,23,6.535984859248987e-5
+West,Hazardous,Good,46,0.11386138613861387
+West,Hazardous,Hazardous,169,0.4183168316831683
+West,Hazardous,Moderate,81,0.2004950495049505
+West,Hazardous,Unhealthy,22,0.054455445544554455
+West,Hazardous,Unhealthy for Sensitive Groups,25,0.06188118811881188
+West,Hazardous,Very Unhealthy,61,0.15099009900990099
+West,Moderate,Good,45959,0.25389047558543576
+West,Moderate,Hazardous,78,4.30893994553058e-4
+West,Moderate,Moderate,126075,0.6964738508112408
+West,Moderate,Unhealthy,712,0.003933288770792016
+West,Moderate,Unhealthy for Sensitive Groups,8121,0.04486269397135107
+West,Moderate,Very Unhealthy,74,4.0879686662726014e-4
+West,Unhealthy,Good,126,0.026957637997432605
+West,Unhealthy,Hazardous,26,0.005562687205819427
+West,Unhealthy,Moderate,818,0.1750106974753958
+West,Unhealthy,Unhealthy,2038,0.4360290971330766
+West,Unhealthy,Unhealthy for Sensitive Groups,1406,0.3008130081300813
+West,Unhealthy,Very Unhealthy,260,0.05562687205819426
+West,Unhealthy for Sensitive Groups,Good,764,0.04363221016561965
+West,Unhealthy for Sensitive Groups,Hazardous,46,0.002627070245573958
+West,Unhealthy for Sensitive Groups,Moderate,7815,0.4463163906339235
+West,Unhealthy for Sensitive Groups,Unhealthy,1534,0.0876070816676185
+West,Unhealthy for Sensitive Groups,Unhealthy for Sensitive Groups,7274,0.41541976013706455
+West,Unhealthy for Sensitive Groups,Very Unhealthy,77,0.004397487150199886
+West,Very Unhealthy,Good,19,0.024484536082474227
+West,Very Unhealthy,Hazardous,49,0.06314432989690721
+West,Very Unhealthy,Moderate,98,0.12628865979381443
+West,Very Unhealthy,Unhealthy,258,0.3324742268041237
+West,Very Unhealthy,Unhealthy for Sensitive Groups,68,0.08762886597938144
+West,Very Unhealthy,Very Unhealthy,284,0.36597938144329895

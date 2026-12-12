@@ -1,0 +1,37 @@
+from_category,to_category,num_transitions,probability
+Good,Good,942264,0.8304826907856351
+Good,Hazardous,38,3.349203858987941e-5
+Good,Moderate,190082,0.16753246524319626
+Good,Unhealthy,193,1.701043012591244e-4
+Good,Unhealthy for Sensitive Groups,1991,0.001754806548222366
+Good,Very Unhealthy,30,2.644108309727322e-5
+Hazardous,Good,48,0.11735941320293398
+Hazardous,Hazardous,169,0.4132029339853301
+Hazardous,Moderate,84,0.20537897310513448
+Hazardous,Unhealthy,22,0.05378973105134474
+Hazardous,Unhealthy for Sensitive Groups,25,0.061124694376528114
+Hazardous,Very Unhealthy,61,0.1491442542787286
+Moderate,Good,189554,0.30185151862108284
+Moderate,Hazardous,80,1.2739441789509388e-4
+Moderate,Moderate,420161,0.6690770752152567
+Moderate,Unhealthy,1273,0.0020271636747556812
+Moderate,Unhealthy for Sensitive Groups,16811,0.02677034449043029
+Moderate,Very Unhealthy,92,1.4650358057935798e-4
+Unhealthy,Good,228,0.03715170278637771
+Unhealthy,Hazardous,26,0.004236597686165879
+Unhealthy,Moderate,1427,0.23252403454456574
+Unhealthy,Unhealthy,2279,0.37135408179892454
+Unhealthy,Unhealthy for Sensitive Groups,1900,0.30959752321981426
+Unhealthy,Very Unhealthy,277,0.04513605996415187
+Unhealthy for Sensitive Groups,Good,2424,0.07610436093058302
+Unhealthy for Sensitive Groups,Hazardous,47,0.0014756208596276412
+Unhealthy for Sensitive Groups,Moderate,16150,0.5070484443188596
+Unhealthy for Sensitive Groups,Unhealthy,2093,0.06571222253618411
+Unhealthy for Sensitive Groups,Unhealthy for Sensitive Groups,11039,0.3465825248814794
+Unhealthy for Sensitive Groups,Very Unhealthy,98,0.0030768264732661454
+Very Unhealthy,Good,30,0.03558718861209965
+Very Unhealthy,Hazardous,49,0.05812574139976275
+Very Unhealthy,Moderate,116,0.1376037959667853
+Very Unhealthy,Unhealthy,279,0.3309608540925267
+Very Unhealthy,Unhealthy for Sensitive Groups,81,0.09608540925266904
+Very Unhealthy,Very Unhealthy,288,0.3416370106761566

@@ -1,0 +1,2 @@
+num_episodes,mean_duration,median_duration,sd_duration,max_duration,total_elevated_days,mean_episode_aqi,max_aqi,prop_multiday
+210020,3.2613417769736217,2,5.9321360961742595,338,684947,61.01657986167124,14703,0.5468241119893343

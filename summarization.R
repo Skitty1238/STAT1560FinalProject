@@ -64,13 +64,15 @@ identify_episodes <- function(data, threshold = 50) {
     
     # Identify elevated days and beginnings of episodes
     mutate(
-      is_elevated = aqi > threshold,
+      is_elevated = aqi > threshold, 
+      # boolean col identifying if epsiode is elevated / not elevated
       
-      new_episode = is_elevated & (
-        !lag(is_elevated, default = FALSE) | # check whethe rprev observation elevated
+      new_episode = is_elevated & ( # col
+        !lag(is_elevated, default = FALSE) | # check whether prev observation elevated
           is.na(lag(date)) |
           as.numeric(date - lag(date)) != 1
       ),
+      # boolean col identifying if epsiode is standalone or part of a streak
       
       episode_id = cumsum(new_episode) # cumulative sum
     ) %>%
@@ -79,7 +81,7 @@ identify_episodes <- function(data, threshold = 50) {
     filter(is_elevated) %>%
     
     # Summarize each individual episode
-    group_by(cbsa_code, episode_id) %>%
+    group_by(cbsa_code, episode_id) %>% # group by episode
     summarise(
       city = first(city),
       region = first(region),
@@ -89,9 +91,9 @@ identify_episodes <- function(data, threshold = 50) {
       end_date = max(date),
       duration = n(),
       mean_aqi = mean(aqi),
-      max_aqi = max(aqi),
-      .groups = "drop"
-    )
+      max_aqi = max(aqi)
+    ) %>%
+    ungroup()
   
   return(episodes)
 }
@@ -151,6 +153,9 @@ summarize_episodes <- function(episodes, ...) {
 #' frequency are omitted.
 #' 
 #' @details Assumes no missing values in the required columns.
+#' Does not require all six AQI categories to be present in the
+#' input dataframe. Probabilities are calculated only for starting
+#' categories with observed consecutive-day transitions.
 calculate_transitions <- function(data, ...) {
   
   transitions <- data %>%
@@ -160,7 +165,8 @@ calculate_transitions <- function(data, ...) {
     # Identify the next observation
     mutate(
       from_category = category,
-      to_category = lead(category),
+      to_category = lead(category), 
+      # next category not hardcoded, dependent on data
       next_date = lead(date)
     ) %>%
     
@@ -175,8 +181,8 @@ calculate_transitions <- function(data, ...) {
     group_by(..., from_category, to_category) %>%
     summarise(
       num_transitions = n(),
-      .groups = "drop"
     ) %>%
+    ungroup()
     
     # Calculate transition probabilities
     group_by(..., from_category) %>%

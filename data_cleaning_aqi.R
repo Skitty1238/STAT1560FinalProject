@@ -1,6 +1,16 @@
 library(tidyverse)
 
-# Import and combine daily AQI datasets
+#' Load daily AQI datasets
+#'
+#' Imports and combines daily AQI CSV files from a specified
+#' folder and filters observations to the selected years.
+#'
+#' @param folder A character string specifying the folder
+#' containing the raw AQI CSV files.
+#' @param years A numeric vector of years to retain.
+#'
+#' @return A combined dataframe of daily AQI observations
+#' for the selected years.
 load_aqi_data <- function(folder, years) {
   
   # Get CSV file paths
@@ -18,14 +28,17 @@ load_aqi_data <- function(folder, years) {
   return(aqi_data)
 }
 
-aqi_raw <- load_aqi_data(
-  folder = "data/raw_aqi",
-  years = 2010:2020
-)
-
-# Standardize column names and data types
+#' Standardize daily AQI data
+#'
+#' Standardizes column names and selected data types and
+#' sorts observations by CBSA code and date.
+#'
+#' @param data A raw AQI dataframe containing the original
+#' EPA column names.
+#'
+#' @return An AQI dataframe with standardized column names
+#' and data types, sorted by CBSA code and date.
 standardize_aqi_data <- function(data) {
-  
   data <- data %>%
     rename(
       city = CBSA,
@@ -48,9 +61,17 @@ standardize_aqi_data <- function(data) {
   return(data)
 }
 
-aqi_clean <- standardize_aqi_data(aqi_raw)
-
-# Assign geographic regions to CBSAs
+#' Assign geographic regions to CBSAs
+#'
+#' Extracts the first listed state abbreviation from each
+#' CBSA name and assigns its corresponding U.S. Census region.
+#' U.S. territories are classified separately.
+#'
+#' @param data A standardized AQI dataframe containing
+#' a city column with CBSA names and state abbreviations.
+#'
+#' @return An AQI dataframe with additional state and
+#' region columns.
 assign_regions <- function(data) {
   
   # State abbreviations for each region
@@ -98,9 +119,15 @@ assign_regions <- function(data) {
   return(data)
 }
 
-aqi_clean <- assign_regions(aqi_clean)
-
-# Create additional AQI variables
+#' Create additional AQI variables
+#'
+#' Extracts the year and season from each observation's date
+#' and identifies elevated AQI days using a threshold of 50.
+#'
+#' @param data An AQI dataframe containing date and aqi columns.
+#'
+#' @return An AQI dataframe with additional year, season,
+#' and elevated columns.
 add_aqi_variables <- function(data) {
   
   data <- data %>%
@@ -122,14 +149,9 @@ add_aqi_variables <- function(data) {
   return(data)
 }
 
-aqi_clean <- add_aqi_variables(aqi_clean)
-
 # Data preparation decisions:
 # - Retain all CBSAs, including territories
 # - Assign regions based on the first listed state
 # - Retain extreme AQI values above 500
 # - Do not impute missing daily observations
 # - Define elevated AQI as AQI > 50
-
-# Save cleaned AQI dataframe
-write_csv(aqi_clean, "data/cleaned/aqi_clean.csv")

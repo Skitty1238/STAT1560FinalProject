@@ -203,3 +203,92 @@ ggsave("results/figures/regional_transitions.png",
 ggsave("results/figures/seasonal_transitions.png",
        plot = seasonal_transition_plot,
        width = 14, height = 11, dpi = 300)
+
+### Wind and PM2.5 Analysis
+
+# Import cleaned PM2.5 and wind data
+pm25_wind_clean <- read_csv(
+  "data/cleaned/california_pm25_wind.csv"
+)
+
+# Retain observations with wind measurements
+# and categorize wind speeds
+wind_data <- pm25_wind_clean %>%
+  filter(!is.na(wind_speed), !is.na(wind_category)) %>%
+  mutate(
+    wind_speed_range = case_when(
+      wind_speed < 1 ~ "0-1 m/s",
+      wind_speed < 2 ~ "1-2 m/s",
+      wind_speed < 3 ~ "2-3 m/s",
+      TRUE ~ "3+ m/s"
+    )
+  )
+
+# Summarize PM2.5 concentrations by wind direction
+wind_direction_summary <- wind_data %>%
+  summarize_wind_impact(wind_category)
+
+# Summarize PM2.5 concentrations by wind speed
+wind_speed_summary <- wind_data %>%
+  summarize_wind_impact(wind_speed_range)
+
+# Compare wind speed and PM2.5 concentrations across seasons
+seasonal_wind_summary <- wind_data %>%
+  summarize_wind_impact(season, wind_speed_range)
+
+# Identify the 10 monitoring sites with the most wind observations
+top_sites <- wind_data %>%
+  count(site_id) %>% # creates column n
+  arrange(desc(n)) %>% # sort in descending order by total # obs
+  head(10)
+
+# Get county names for monitoring sites
+site_names <- wind_data %>% distinct(site_id, county, state)
+
+# Compare PM2.5 concentrations across monitoring sites
+# and wind directions, only keeping combinations with
+# at least 30 observations
+site_wind_summary <- wind_data %>%
+  filter(site_id %in% top_sites$site_id) %>%
+  summarize_wind_impact(site_id, wind_category) %>%
+  filter(num_days >= 30) %>%
+  left_join(site_names, by = "site_id")
+
+# Generate wind and PM2.5 visualizations
+wind_direction_plot <- plot_wind_direction(wind_direction_summary)
+
+wind_speed_plot <- plot_wind_speed(wind_speed_summary)
+
+seasonal_wind_plot <- plot_seasonal_wind(seasonal_wind_summary)
+
+site_wind_plot <- plot_site_wind(site_wind_summary)
+
+# Summary tables
+write_csv(wind_direction_summary,
+          "results/tables/wind_direction_summary.csv")
+
+write_csv(wind_speed_summary,
+          "results/tables/wind_speed_summary.csv")
+
+write_csv(seasonal_wind_summary,
+          "results/tables/seasonal_wind_summary.csv")
+
+write_csv(site_wind_summary,
+          "results/tables/site_wind_summary.csv")
+
+# Visualizations
+ggsave("results/figures/wind_direction.png",
+       plot = wind_direction_plot,
+       width = 8, height = 5, dpi = 300)
+
+ggsave("results/figures/wind_speed.png",
+       plot = wind_speed_plot,
+       width = 8, height = 5, dpi = 300)
+
+ggsave("results/figures/seasonal_wind.png",
+       plot = seasonal_wind_plot,
+       width = 9, height = 6, dpi = 300)
+
+ggsave("results/figures/site_wind.png",
+       plot = site_wind_plot,
+       width = 12, height = 7, dpi = 300)

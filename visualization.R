@@ -1,5 +1,7 @@
 library(tidyverse)
 
+# AQI
+
 #' Plot annual mean and median AQI
 #'
 #' Visualizes changes in mean and median AQI over time.
@@ -265,6 +267,153 @@ plot_aqi_transitions <- function(data) {
       axis.text.x = element_text(angle = 45, hjust = 1),
       panel.grid = element_blank()
     )
+  
+  return(plot)
+}
+
+# WIND AND PM2.5
+
+#' Plot PM2.5 concentrations by wind speed
+#'
+#' Compares mean daily PM2.5 concentrations across
+#' wind speed ranges.
+#'
+#' @param data A summary dataframe containing
+#' wind_speed_range and mean_pm25 columns.
+#'
+#' @return A ggplot bar plot.
+plot_wind_speed <- function(data) {
+  
+  plot <- ggplot(data, aes(x = wind_speed_range,
+                           y = mean_pm25)) +
+    geom_col(fill = "steelblue", color = "white") +
+    geom_text(
+      aes(label = round(mean_pm25, 1)),
+      vjust = -0.5
+    ) +
+    scale_x_discrete(
+      limits = c("0-1 m/s", "1-2 m/s",
+                 "2-3 m/s", "3+ m/s")
+    ) +
+    labs(
+      title = "Mean PM2.5 Concentration by Wind Speed",
+      x = "Wind Speed Range",
+      y = "Mean PM2.5 (µg/m³)"
+    ) +
+    theme_minimal()
+  
+  return(plot)
+}
+
+#' Plot PM2.5 concentrations by wind direction
+#'
+#' Compares mean daily PM2.5 concentrations across
+#' the eight cardinal and intercardinal wind directions.
+#'
+#' @param data A summary dataframe containing
+#' wind_category and mean_pm25 columns.
+#'
+#' @return A ggplot bar plot.
+plot_wind_direction <- function(data) {
+  
+  plot <- ggplot(data, aes(x = wind_category,
+                           y = mean_pm25)) +
+    geom_col(fill = "steelblue", color = "white") +
+    geom_text(
+      aes(label = round(mean_pm25, 1)),
+      vjust = -0.5
+    ) +
+    scale_x_discrete(
+      limits = c("N", "NE", "E", "SE",
+                 "S", "SW", "W", "NW")
+    ) +
+    labs(
+      title = "Mean PM2.5 Concentration by Wind Direction",
+      x = "Wind Direction",
+      y = "Mean PM2.5 (µg/m³)"
+    ) +
+    theme_minimal()
+  
+  return(plot)
+}
+
+#' Plot seasonal differences in wind speed and PM2.5
+#'
+#' Compares mean daily PM2.5 concentrations across
+#' wind speed ranges and seasons.
+#'
+#' @param data A summary dataframe containing season,
+#' wind_speed_range, and mean_pm25 columns.
+#'
+#' @return A grouped ggplot bar plot.
+plot_seasonal_wind <- function(data) {
+  
+  plot <- ggplot(data, aes(x = wind_speed_range,
+                           y = mean_pm25,
+                           fill = season)) +
+    geom_col(
+      position = position_dodge(width = 0.8),
+      width = 0.7,
+      color = "white",
+      linewidth = 0.3
+    ) +
+    scale_x_discrete(
+      limits = c("0-1 m/s", "1-2 m/s",
+                 "2-3 m/s", "3+ m/s")
+    ) +
+    scale_fill_discrete(
+      limits = c("Winter", "Spring", "Summer", "Fall")
+    ) +
+    labs(
+      title = "Mean PM2.5 Concentration by Wind Speed and Season",
+      x = "Wind Speed Range",
+      y = "Mean PM2.5 (µg/m³)",
+      fill = "Season"
+    ) +
+    theme_minimal()
+  
+  return(plot)
+}
+
+#' Plot PM2.5 concentrations by monitoring site and wind direction
+#'
+#' Displays geographic variation in mean daily PM2.5
+#' concentrations across wind directions.
+#'
+#' @param data A summary dataframe containing site_id,
+#' county, wind_category, and mean_pm25 columns.
+#'
+#' @return A ggplot heatmap.
+plot_site_wind <- function(data) {
+  
+  plot_data <- data %>%
+    mutate(
+      site_label = str_c(county, ", ", state, " (", site_id, ")")
+    ) ## appends county name to site ID
+  
+  plot <- ggplot(plot_data, aes(x = wind_category,
+                                y = site_label,
+                                fill = mean_pm25)) +
+    geom_tile(color = "white", linewidth = 0.8) +
+    geom_text(aes(label = round(mean_pm25, 1))) +
+    scale_x_discrete(
+      limits = c("N", "NE", "E", "SE",
+                 "S", "SW", "W", "NW")
+    ) +
+    scale_fill_gradient(
+      low = "white",
+      high = "steelblue"
+    ) +
+    labs(
+      title = "Mean PM2.5 Concentration by Monitoring Site and Wind Direction",
+      subtitle = "10 sites with the most wind observations; 
+      minimum 30 observations per site-direction combination",
+      x = "Wind Direction",
+      y = "Monitoring Site",
+      fill = "Mean PM2.5 (µg/m³)"
+    ) +
+    theme_minimal() +
+    theme(panel.grid = element_blank()) # remove gridlines
   
   return(plot)
 }

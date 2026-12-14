@@ -193,3 +193,39 @@ calculate_transitions <- function(data, ...) {
   
   return(transitions)
 }
+
+#' Summarize PM2.5 concentrations across wind conditions
+#'
+#' Calculates descriptive statistics for daily PM2.5
+#' concentrations across specified wind conditions and
+#' geographic or temporal groupings.
+#'
+#' @param data A cleaned PM2.5 and wind dataframe containing
+#' pm25 and site_id columns.
+#' @param ... Variables used to group observations.
+#' @param threshold Numeric PM2.5 concentration threshold
+#' for identifying elevated observations (default 35).
+#'
+#' @return A summary dataframe containing observation counts,
+#' monitoring site counts, PM2.5 concentration statistics,
+#' and the proportion of elevated observations.
+summarize_wind_impact <- function(data, ..., threshold = 35) {
+  
+  summary <- data %>%
+    filter(!is.na(pm25)) %>%
+    group_by(...) %>%
+    summarise(
+      num_days = n(),
+      num_sites = n_distinct(site_id),
+      mean_pm25 = mean(pm25),
+      median_pm25 = median(pm25),
+      sd_pm25 = sd(pm25),
+      min_pm25 = min(pm25),
+      max_pm25 = max(pm25),
+      elevated_days = sum(pm25 > threshold),
+      prop_elevated = mean(pm25 > threshold)
+    ) %>%
+    ungroup()
+  
+  return(summary)
+}

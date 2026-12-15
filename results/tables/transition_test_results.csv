@@ -1,0 +1,4 @@
+model,observations,accuracy
+National transition,331932,0.7852813226805491
+Persistence baseline,331932,0.7840732439174288
+Regional and seasonal transition,331932,0.7855705385440391

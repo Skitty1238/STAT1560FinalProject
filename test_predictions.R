@@ -447,7 +447,7 @@ stopifnot(
   )
 )
 
-# Verify that non-elevated observations have zero episode duration
+# Verify that non-elevated observations have zero duration
 stopifnot(
   all(
     aqi_sequence_check$episode_duration[
@@ -456,7 +456,7 @@ stopifnot(
   )
 )
 
-# Verify that new episodes begin with a duration of one day
+# Verify that new episodes begin with a day
 new_episode_check <- aqi_sequence_check %>%
   filter(
     elevated,
@@ -467,7 +467,7 @@ stopifnot(
   all(new_episode_check$episode_duration == 1)
 )
 
-# Verify that ongoing episodes increase in duration by one day
+# Verify that ongoing episodes increase by one day
 ongoing_episode_check <- aqi_sequence_check %>%
   filter(
     elevated,
@@ -482,7 +482,7 @@ stopifnot(
   )
 )
 
-# Verify that AQI prediction targets correspond to the following day
+# Verify aqi prediction targets correspond to the following day
 stopifnot(
   all(
     aqi_prediction_data$target_date ==

@@ -1,117 +1,73 @@
-library(tidyverse)
-library(lubridate)
+# National AQI prediction function definitions
+# Load tidyverse and lubridate before calling these functions.
 
-# Import cleaned national AQI observations
-aqi_data <- read_csv(
-  "data/cleaned/aqi_clean.csv",
-  show_col_types = FALSE,
-  col_types = cols(
-    cbsa_code = col_character(),
-    date = col_date()
-  )
-)
-
-# Examine dataset dimensions and variables
-dim(aqi_data)
-head(aqi_data)
-names(aqi_data)
-
-# Check for missing values
-colSums(is.na(aqi_data))
-
-# Check for duplicate metropolitan area-date observations
-sum(duplicated(aqi_data[c("cbsa_code", "date")]))
-
-# Examine AQI categories and geographic regions
-unique(aqi_data$category)
-unique(aqi_data$region)
-
-# Examine defining pollutants
-unique(aqi_data$pollutant)
-
-# Construct national AQI prediction variables
-aqi_prediction_data <- aqi_data %>%
-  # Organize observations chronologically by metropolitan area
-  group_by(cbsa_code) %>%
-  arrange(date, .by_group = TRUE) %>%
-  mutate(
-    # Identify consecutive calendar days
-    consecutive = coalesce(
-      as.integer(date - lag(date)) == 1,
-      FALSE
-    ),
-    # Identify the beginning of elevated AQI episodes
-    new_episode = elevated & (
-      !lag(elevated, default = FALSE) |
-        !consecutive
-    ),
-    # Assign unique episode identifiers within each CBSA
-    episode_id = cumsum(new_episode),
-    # Construct next-day elevated AQI outcome
-    elevated_tomorrow = if_else(
-      as.integer(lead(date) - date) == 1,
-      lead(elevated),
-      NA
-    ),
-    # Construct next-day AQI category outcome
-    category_tomorrow = if_else(
-      as.integer(lead(date) - date) == 1,
-      lead(category),
-      NA_character_
-    ),
-    # Identify prediction target date
-    target_date = date + 1
-  ) %>%
-  ungroup() %>%
-  # Calculate elapsed episode duration
-  group_by(cbsa_code, episode_id) %>%
-  mutate(
-    episode_duration = if_else(
-      elevated,
-      cumsum(elevated),
-      0L
-    )
-  ) %>%
-  ungroup() %>%
-  arrange(cbsa_code, date)
-
-# Inspect prediction variables
-aqi_prediction_data %>%
-  select(
-    cbsa_code,
-    date,
-    aqi,
-    elevated,
-    episode_duration,
-    elevated_tomorrow,
-    category_tomorrow
-  ) %>%
-  head(20)
-
-# Count observations available for next-day prediction
-sum(!is.na(aqi_prediction_data$elevated_tomorrow))
-
-# Construct training dataset
-aqi_train <- aqi_prediction_data %>%
-  filter(year(target_date) %in% 2010:2017)
-
-# Construct validation dataset
-aqi_validation <- aqi_prediction_data %>%
-  filter(year(target_date) == 2018)
-
-# Construct testing dataset
-aqi_test <- aqi_prediction_data %>%
-  filter(year(target_date) %in% 2019:2020)
-
-# Verify dataset sizes
-nrow(aqi_train)
-nrow(aqi_validation)
-nrow(aqi_test)
-
-# Verify chronological separation
-range(aqi_train$target_date)
-range(aqi_validation$target_date)
-range(aqi_test$target_date)
+#' Prepare national AQI prediction variables
+#'
+#' @description Constructs next-day outcomes and elapsed elevated-AQI episode
+#'   duration within each CBSA. Missing calendar dates interrupt episodes
+#'   and prevent next-day outcome assignment.
+#'
+#' @param data A cleaned AQI data frame with cbsa_code, date, elevated, and
+#'   category columns; one observation per CBSA per date.
+#' @return A data frame retaining the input columns and adding consecutive,
+#'   new_episode, episode_id, elevated_tomorrow, category_tomorrow,
+#'   target_date, and episode_duration.
+#'
+#' @examples
+#' sample <- tibble(
+#'   cbsa_code = "10100",
+#'   date = as.Date(c("2019-01-01", "2019-01-02", "2019-01-04")),
+#'   elevated = c(TRUE, TRUE, TRUE),
+#'   category = "Moderate"
+#' )
+#' prepare_aqi_prediction_data(sample)
+prepare_aqi_prediction_data <- function(data) {
+  data <- data %>%
+    # Organize observations chronologically by metropolitan area
+    group_by(cbsa_code) %>%
+    arrange(date, .by_group = TRUE) %>%
+    mutate(
+      # Identify consecutive calendar days
+      consecutive = coalesce(
+        as.integer(date - lag(date)) == 1,
+        FALSE
+      ),
+      # Identify the beginning of elevated AQI episodes
+      new_episode = elevated & (
+        !lag(elevated, default = FALSE) |
+          !consecutive
+      ),
+      # Assign unique episode identifiers within each CBSA
+      episode_id = cumsum(new_episode),
+      # Construct next-day elevated AQI outcome
+      elevated_tomorrow = if_else(
+        as.integer(lead(date) - date) == 1,
+        lead(elevated),
+        NA
+      ),
+      # Construct next-day AQI category outcome
+      category_tomorrow = if_else(
+        as.integer(lead(date) - date) == 1,
+        lead(category),
+        NA_character_
+      ),
+      # Identify prediction target date
+      target_date = date + 1
+    ) %>%
+    ungroup() %>%
+    # Calculate elapsed episode duration
+    group_by(cbsa_code, episode_id) %>%
+    mutate(
+      episode_duration = if_else(
+        elevated,
+        cumsum(elevated),
+        0L
+      )
+    ) %>%
+    ungroup() %>%
+    arrange(cbsa_code, date)
+  return(data)
+}
 
 #' Predict elevated AQI episode persistence
 #'
@@ -130,6 +86,18 @@ range(aqi_test$target_date)
 #'   (expanded_model), a data frame of predicted probabilities
 #'   (predictions), and a data frame of accuracy, sensitivity,
 #'   specificity, and Brier scores (results).
+#'
+#' @examples
+#' sample <- expand_grid(
+#'   aqi = c(60, 90),
+#'   episode_duration = c(1L, 3L),
+#'   season = c("Winter", "Summer"),
+#'   region = c("West", "South"),
+#'   pollutant = c("PM2.5", "Ozone"),
+#'   elevated_tomorrow = c(TRUE, FALSE)
+#' ) %>%
+#'   mutate(elevated = TRUE)
+#' predict_episode_persistence(sample, sample)$results
 predict_episode_persistence <- function(train, evaluation) {
   # Retain ongoing elevated AQI episodes
   train <- train %>%
@@ -238,19 +206,6 @@ predict_episode_persistence <- function(train, evaluation) {
   ))
 }
 
-# Evaluate episode persistence models on validation data
-episode_validation <- predict_episode_persistence(
-  aqi_train,
-  aqi_validation
-)
-
-# Examine logistic regression models
-summary(episode_validation$basic_model)
-summary(episode_validation$expanded_model)
-
-# Compare validation performance
-print(episode_validation$results)
-
 #' Predict next-day AQI category transitions
 #'
 #' @description Estimates historical AQI transition probabilities from
@@ -268,6 +223,18 @@ print(episode_validation$results)
 #'   probabilities (regional_transitions), predicted and observed
 #'   AQI categories (predictions), model accuracy statistics (results),
 #'   and classification frequencies for confusion matrices (confusion).
+#'
+#' @examples
+#' train <- tibble(
+#'   category = c("Good", "Good", "Moderate"),
+#'   category_tomorrow = c("Good", "Moderate", "Moderate"),
+#'   region = "West", season = "Winter"
+#' )
+#' evaluation <- tibble(
+#'   category = "Moderate", category_tomorrow = "Moderate",
+#'   region = "West", season = "Winter"
+#' )
+#' predict_aqi_transitions(train, evaluation)$results
 predict_aqi_transitions <- function(train, evaluation) {
   # Retain consecutive daily observations
   train <- train %>%
@@ -404,106 +371,45 @@ predict_aqi_transitions <- function(train, evaluation) {
   ))
 }
 
-# Evaluate transition models on validation data
-transition_validation <- predict_aqi_transitions(
-  aqi_train,
-  aqi_validation
-)
+#' Evaluate AQI episode classification thresholds
+#'
+#' @description Calculates sensitivity, specificity, and balanced accuracy
+#'   across candidate thresholds using expanded-model validation predictions.
+#'
+#' @param predictions A data frame containing elevated_tomorrow (logical)
+#'   and pred_expanded (numeric predicted probabilities). Both outcomes
+#'   must be represented to calculate balanced accuracy.
+#' @param thresholds Numeric vector of probability thresholds to compare.
+#'   Defaults to 0.30 through 0.90 in increments of 0.01.
+#' @return A data frame with threshold, sensitivity, specificity, and
+#'   balanced_accuracy columns, one row per threshold.
+#'
+#' @examples
+#' sample <- tibble(
+#'   elevated_tomorrow = c(TRUE, FALSE),
+#'   pred_expanded = c(0.8, 0.2)
+#' )
+#' evaluate_episode_thresholds(sample, thresholds = c(0.5, 0.9))
+evaluate_episode_thresholds <- function(
+    predictions,
+    thresholds = seq(0.30, 0.90, by = 0.01)) {
+  results <- bind_rows(
+    lapply(thresholds, function(threshold) {
+      observed <- predictions$elevated_tomorrow
+      predicted <- predictions$pred_expanded >= threshold
 
-# Examine national transition probabilities
-print(transition_validation$national_transitions)
+      # Calculate sensitivity and specificity
+      sensitivity <- mean(predicted[observed])
+      specificity <- mean(!predicted[!observed])
 
-# Compare transition prediction performance
-print(transition_validation$results)
-
-# Evaluate alternative classification thresholds using validation data
-threshold_results <- bind_rows(
-  lapply(seq(0.30, 0.90, by = 0.01), function(threshold) {
-    observed <- episode_validation$predictions$elevated_tomorrow
-    predicted <- episode_validation$predictions$pred_expanded >= threshold
-    
-    # Calculate sensitivity and specificity
-    sensitivity <- mean(predicted[observed])
-    specificity <- mean(!predicted[!observed])
-    
-    # Return threshold-specific performance metrics
-    tibble(
-      threshold = threshold,
-      sensitivity = sensitivity,
-      specificity = specificity,
-      balanced_accuracy = (sensitivity + specificity) / 2
-    )
-  })
-)
-
-# Identify threshold maximizing balanced accuracy
-best_threshold <- threshold_results %>%
-  arrange(desc(balanced_accuracy)) %>%
-  slice(1)
-
-print(best_threshold)
-
-# Combine training and validation observations to fit final models
-aqi_final_train <- bind_rows(
-  aqi_train,
-  aqi_validation
-)
-
-# Evaluate episode persistence on held-out 2019–2020 observations
-episode_test <- predict_episode_persistence(
-  aqi_final_train,
-  aqi_test
-)
-
-# Examine final logistic regression models
-summary(episode_test$basic_model)
-summary(episode_test$expanded_model)
-
-# Compare held-out episode persistence performance
-print(episode_test$results)
-
-# Evaluate transition models on held-out 2019–2020 observations
-transition_test <- predict_aqi_transitions(
-  aqi_final_train,
-  aqi_test
-)
-
-# Compare held-out transition prediction performance
-print(transition_test$results)
-
-# Examine transition classification errors
-print(transition_test$confusion)
-
-# Apply classification threshold selected using validation observations
-optimized_threshold_results <- episode_test$predictions %>%
-  mutate(
-    predicted = pred_expanded >= best_threshold$threshold
-  ) %>%
-  summarise(
-    threshold = best_threshold$threshold,
-    accuracy = mean(
-      predicted == elevated_tomorrow
-    ),
-    sensitivity = mean(
-      predicted[elevated_tomorrow]
-    ),
-    specificity = mean(
-      !predicted[!elevated_tomorrow]
-    ),
-    balanced_accuracy = (sensitivity + specificity) / 2
+      # Return threshold-specific performance metrics
+      tibble(
+        threshold = threshold,
+        sensitivity = sensitivity,
+        specificity = specificity,
+        balanced_accuracy = (sensitivity + specificity) / 2
+      )
+    })
   )
-
-# Examine optimized threshold performance on testing data
-print(optimized_threshold_results)
-
-# Save threshold sensitivity analysis
-write_csv(
-  threshold_results,
-  "data/results/episode_threshold_results.csv"
-)
-
-# Save optimized threshold testing performance
-write_csv(
-  optimized_threshold_results,
-  "data/results/episode_optimized_test_results.csv"
-)
+  return(results)
+}

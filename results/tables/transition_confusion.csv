@@ -1,0 +1,89 @@
+model,observed,predicted,n
+National transition,Good,Good,196501
+National transition,Good,Moderate,33485
+National transition,Good,Unhealthy,36
+National transition,Hazardous,Good,5
+National transition,Hazardous,Moderate,125
+National transition,Hazardous,Unhealthy,34
+National transition,Moderate,Good,33265
+National transition,Moderate,Moderate,63573
+National transition,Moderate,Unhealthy,214
+National transition,Unhealthy,Good,32
+National transition,Unhealthy,Moderate,439
+National transition,Unhealthy,Unhealthy,586
+National transition,Unhealthy for Sensitive Groups,Good,224
+National transition,Unhealthy for Sensitive Groups,Moderate,2854
+National transition,Unhealthy for Sensitive Groups,Unhealthy,259
+National transition,Very Unhealthy,Good,2
+National transition,Very Unhealthy,Moderate,71
+National transition,Very Unhealthy,Unhealthy,227
+Persistence baseline,Good,Good,196501
+Persistence baseline,Good,Hazardous,9
+Persistence baseline,Good,Moderate,33240
+Persistence baseline,Good,Unhealthy,33
+Persistence baseline,Good,Unhealthy for Sensitive Groups,236
+Persistence baseline,Good,Very Unhealthy,3
+Persistence baseline,Hazardous,Good,5
+Persistence baseline,Hazardous,Hazardous,99
+Persistence baseline,Hazardous,Moderate,15
+Persistence baseline,Hazardous,Unhealthy,13
+Persistence baseline,Hazardous,Unhealthy for Sensitive Groups,11
+Persistence baseline,Hazardous,Very Unhealthy,21
+Persistence baseline,Moderate,Good,33265
+Persistence baseline,Moderate,Hazardous,10
+Persistence baseline,Moderate,Moderate,61883
+Persistence baseline,Moderate,Unhealthy,190
+Persistence baseline,Moderate,Unhealthy for Sensitive Groups,1680
+Persistence baseline,Moderate,Very Unhealthy,24
+Persistence baseline,Unhealthy,Good,32
+Persistence baseline,Unhealthy,Hazardous,10
+Persistence baseline,Unhealthy,Moderate,176
+Persistence baseline,Unhealthy,Unhealthy,493
+Persistence baseline,Unhealthy,Unhealthy for Sensitive Groups,253
+Persistence baseline,Unhealthy,Very Unhealthy,93
+Persistence baseline,Unhealthy for Sensitive Groups,Good,224
+Persistence baseline,Unhealthy for Sensitive Groups,Hazardous,7
+Persistence baseline,Unhealthy for Sensitive Groups,Moderate,1710
+Persistence baseline,Unhealthy for Sensitive Groups,Unhealthy,247
+Persistence baseline,Unhealthy for Sensitive Groups,Unhealthy for Sensitive Groups,1137
+Persistence baseline,Unhealthy for Sensitive Groups,Very Unhealthy,12
+Persistence baseline,Very Unhealthy,Good,2
+Persistence baseline,Very Unhealthy,Hazardous,29
+Persistence baseline,Very Unhealthy,Moderate,20
+Persistence baseline,Very Unhealthy,Unhealthy,81
+Persistence baseline,Very Unhealthy,Unhealthy for Sensitive Groups,22
+Persistence baseline,Very Unhealthy,Very Unhealthy,146
+Regional and seasonal transition,Good,Good,196502
+Regional and seasonal transition,Good,Hazardous,5
+Regional and seasonal transition,Good,Moderate,33457
+Regional and seasonal transition,Good,Unhealthy,23
+Regional and seasonal transition,Good,Unhealthy for Sensitive Groups,34
+Regional and seasonal transition,Good,Very Unhealthy,1
+Regional and seasonal transition,Hazardous,Good,5
+Regional and seasonal transition,Hazardous,Hazardous,87
+Regional and seasonal transition,Hazardous,Moderate,26
+Regional and seasonal transition,Hazardous,Unhealthy,34
+Regional and seasonal transition,Hazardous,Very Unhealthy,12
+Regional and seasonal transition,Moderate,Good,33268
+Regional and seasonal transition,Moderate,Hazardous,7
+Regional and seasonal transition,Moderate,Moderate,63162
+Regional and seasonal transition,Moderate,Unhealthy,147
+Regional and seasonal transition,Moderate,Unhealthy for Sensitive Groups,466
+Regional and seasonal transition,Moderate,Very Unhealthy,2
+Regional and seasonal transition,Unhealthy,Good,32
+Regional and seasonal transition,Unhealthy,Hazardous,7
+Regional and seasonal transition,Unhealthy,Moderate,367
+Regional and seasonal transition,Unhealthy,Unhealthy,537
+Regional and seasonal transition,Unhealthy,Unhealthy for Sensitive Groups,110
+Regional and seasonal transition,Unhealthy,Very Unhealthy,4
+Regional and seasonal transition,Unhealthy for Sensitive Groups,Good,232
+Regional and seasonal transition,Unhealthy for Sensitive Groups,Hazardous,7
+Regional and seasonal transition,Unhealthy for Sensitive Groups,Moderate,2416
+Regional and seasonal transition,Unhealthy for Sensitive Groups,Unhealthy,220
+Regional and seasonal transition,Unhealthy for Sensitive Groups,Unhealthy for Sensitive Groups,462
+Regional and seasonal transition,Very Unhealthy,Good,2
+Regional and seasonal transition,Very Unhealthy,Hazardous,26
+Regional and seasonal transition,Very Unhealthy,Moderate,58
+Regional and seasonal transition,Very Unhealthy,Unhealthy,192
+Regional and seasonal transition,Very Unhealthy,Unhealthy for Sensitive Groups,16
+Regional and seasonal transition,Very Unhealthy,Very Unhealthy,6

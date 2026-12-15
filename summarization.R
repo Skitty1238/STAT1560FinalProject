@@ -182,7 +182,7 @@ calculate_transitions <- function(data, ...) {
     summarise(
       num_transitions = n(),
     ) %>%
-    ungroup()
+    ungroup()  %>%
     
     # Calculate transition probabilities
     group_by(..., from_category) %>%

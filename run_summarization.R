@@ -72,7 +72,7 @@ regional_episode_plot <- plot_episode_comparison(regional_episode_summary)
 
 # Identify CBSAs with sufficient data coverage
 cbsa_coverage <- summarize_aqi(aqi_clean, cbsa_code) %>%
-  filter(num_days >= 3000)
+  filter(num_days >= 3000) # 8 cumulative years of data
 
 # Get the most recent name of each CBSA 
 # (b/c can change over time, contains multiple counties/cities)

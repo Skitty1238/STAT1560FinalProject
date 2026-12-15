@@ -155,3 +155,6 @@ add_aqi_variables <- function(data) {
 # - Retain extreme AQI values above 500
 # - Do not impute missing daily observations
 # - Define elevated AQI as AQI > 50
+# - Assign four U.S. Census regions (classify territories separately)
+# - Assign regions using the first listed state
+# - Categorize months into four seasons

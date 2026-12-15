@@ -145,3 +145,171 @@ testthat::test_file("tests/test_pipeline.R")
 ```
 
 These tests use the actual cleaned datasets and generated outputs to verify data consistency, chronological partitions, expected result files, and predictive performance calculations.
+## Running the Analysis
+
+Open the project's main folder in R. After downloading the required datasets and installing the required packages, run:
+
+```r
+dir.create("data/cleaned", recursive = TRUE, showWarnings = FALSE)
+
+source("run_data_cleaning.R")
+source("run_prediction_analysis.R")
+source("run_summarization.R")
+```
+
+The execution scripts perform the following tasks:
+
+| Script | Description |
+|---|---|
+| `run_data_cleaning.R` | Imports and prepares the national AQI dataset |
+| `run_data_cleaning_pm25_wind.R` | Imports, prepares, and combines the California PM2.5 and wind datasets |
+| `run_summarization.R` | Generates descriptive statistics and exploratory visualizations |
+| `run_predict_aqi.R` | Fits and evaluates AQI episode persistence and category transition models |
+| `run_predict_pm25.R` | Fits and evaluates next-day PM2.5 regression models |
+| `run_visualize_predictions.R` | Generates predictive performance visualizations |
+
+The `run_prediction_analysis.R` script executes the PM2.5 and wind data preparation, AQI prediction, PM2.5 prediction, and predictive visualization scripts in sequence. The cleaned national AQI dataset must be generated beforehand.
+
+The function definition files are separate from the execution scripts, allowing individual functions to be tested and reused without running the full analysis.
+
+## Predictive Modeling Decisions and Assumptions
+
+**Model preparation and evaluation:**
+
+- Observations are partitioned chronologically into training (2010–2017), validation (2018), and testing (2019–2020) datasets.
+- Final models are fitted using the combined training and validation datasets and evaluated using the testing dataset.
+- Dataset partitions are determined by the date being predicted rather than the date of the predictor observation.
+- Previous-day predictors and next-day outcomes are constructed only when observations occur on consecutive calendar dates within the same CBSA or monitoring site.
+- Predictions use information available through the current observation date.
+
+**AQI episode persistence:**
+
+- Episode persistence predictions are restricted to observations where current AQI exceeds 50.
+- Episode duration is calculated using consecutive elevated days observed through the current date.
+- The historical baseline estimates continuation probability using the proportion of historical elevated observations followed by another elevated day.
+- The basic logistic regression model uses current AQI, while the expanded model additionally incorporates episode duration, season, region, and defining pollutant.
+- Classification thresholds between 0.30 and 0.90 are evaluated using the validation dataset. The threshold maximizing balanced accuracy is selected for testing.
+- Model performance is evaluated using accuracy, sensitivity, specificity, balanced accuracy, and Brier scores.
+
+**AQI category transitions:**
+
+- The persistence baseline predicts that the following day's AQI category will equal the current category.
+- The national transition model predicts the most probable next-day category based on historical national transition probabilities.
+- The regional and seasonal transition model additionally accounts for geographic region and season.
+- National transition probabilities and persistence predictions are used as fallbacks when relevant historical transitions are unavailable.
+- Model performance is evaluated using classification accuracy and confusion matrices.
+
+**PM2.5 prediction:**
+
+- The persistence baseline predicts that the following day's PM2.5 concentration will equal the current concentration.
+- The historical pollution regression model uses current and previous-day PM2.5 concentrations and season.
+- The wind-enhanced regression model additionally incorporates current wind speed and northward and eastward wind components.
+- Observations with missing required predictors or outcomes are excluded. All models are evaluated using the same observations.
+- Model performance is evaluated using mean absolute error (MAE) and root mean squared error (RMSE).
+
+## Output Files
+
+The execution scripts save summary tables and visualizations to:
+
+```text
+results/
+├── tables/
+└── figures/
+```
+
+### Summarization Tables
+
+| File | Description |
+|---|---|
+| `annual_summary.csv` | Annual national AQI statistics |
+| `regional_seasonal_summary.csv` | Regional and seasonal AQI statistics |
+| `pollutant_seasonal_summary.csv` | Seasonal distributions of defining pollutants |
+| `episode_summary.csv` | Individual elevated AQI episode characteristics |
+| `regional_episode_summary.csv` | Regional and seasonal episode statistics |
+| `cbsa_episode_summary.csv` | CBSA-level episode statistics |
+| `aqi_transitions.csv` | National AQI category transition probabilities |
+| `regional_transitions.csv` | Regional AQI category transition probabilities |
+| `seasonal_transitions.csv` | Seasonal AQI category transition probabilities |
+| `wind_speed_summary.csv` | PM2.5 statistics across wind speed ranges |
+| `wind_direction_summary.csv` | PM2.5 statistics across wind directions |
+| `seasonal_wind_summary.csv` | Seasonal PM2.5 and wind statistics |
+| `site_wind_summary.csv` | Monitoring-site PM2.5 and wind statistics |
+
+### Prediction Tables
+
+| File | Description |
+|---|---|
+| `episode_validation_results.csv` | Episode persistence validation performance |
+| `episode_test_results.csv` | Episode persistence testing performance |
+| `episode_threshold_results.csv` | Validation performance across classification thresholds |
+| `episode_optimized_test_results.csv` | Testing performance using the optimized threshold |
+| `transition_validation_results.csv` | AQI category prediction validation performance |
+| `transition_test_results.csv` | AQI category prediction testing performance |
+| `transition_confusion.csv` | Observed and predicted AQI category counts |
+| `pm25_validation_results.csv` | PM2.5 prediction validation performance |
+| `pm25_test_results.csv` | PM2.5 prediction testing performance |
+| `pm25_wind_improvement.csv` | Percentage reduction in prediction error from incorporating wind predictors |
+
+Individual PM2.5 validation and testing predictions are saved locally in `data/results/` and are not included in the repository.
+
+### Summarization Figures
+
+| File(s) | Description |
+|---|---|
+| `annual_aqi.png`, `annual_elevated.png` | National annual AQI trends |
+| `regional_seasonal.png`, `seasonal_pollutants.png` | Regional and seasonal air quality patterns |
+| `episode_duration.png`, `regional_episodes.png`, `cbsa_episodes.png` | Elevated AQI episode characteristics |
+| `aqi_transitions.png`, `regional_transitions.png`, `seasonal_transitions.png` | National, regional, and seasonal AQI category transitions |
+| `wind_speed.png`, `wind_direction.png` | Relationships between wind conditions and PM2.5 concentrations |
+| `seasonal_wind.png`, `site_wind.png` | Seasonal and monitoring-site comparisons of wind conditions and PM2.5 concentrations |
+
+### Prediction Figures
+
+| File | Description |
+|---|---|
+| `episode_performance.png` | Brier scores across episode persistence models |
+| `threshold_comparison.png` | Classification performance using default and optimized thresholds |
+| `transition_performance.png` | AQI category prediction accuracy across models |
+| `transition_confusion.png` | Confusion matrix for the regional and seasonal transition model |
+| `pm25_performance.png` | MAE and RMSE across PM2.5 prediction models |
+
+The summary tables and figures are included in the repository so users can examine the results without downloading the raw datasets or running the full analysis.
+
+## Results and Interpretation
+
+### National AQI Patterns
+
+- The proportion of elevated AQI observations decreased from 42.5% in 2010 to 29.6% in 2020.
+- Elevated AQI was most prevalent in summer across three of the four geographic regions. The South experienced the highest proportion of elevated observations in summer (47.8%).
+- Elevated AQI episodes had a mean duration of 3.26 days and a median duration of two days.
+- AQI category transitions generally occurred between identical or nearby categories, although transition probabilities varied across regions and seasons.
+
+### AQI Episode Persistence
+
+The expanded logistic regression model achieved a Brier score of 0.202, compared with 0.206 for the basic logistic regression model and 0.223 for the historical baseline.
+The default classification threshold resulted in high sensitivity but low specificity. Increasing the threshold from 0.50 to 0.69 improved balanced accuracy from 50.8% to 64.0% on the testing dataset, improving the identification of ending episodes at the expense of sensitivity to continuing episodes.
+
+### AQI Category Prediction
+
+The regional and seasonal transition model achieved a testing accuracy of 78.56%, compared with 78.53% for the national transition model and 78.41% for the persistence baseline.
+The relatively small improvements over the persistence baseline suggest that current AQI categories provide substantial predictive information. However, prediction performance varied across AQI categories, with the model performing poorly for certain less common categories.
+
+### Wind and PM2.5 Concentrations
+
+Mean PM2.5 concentrations decreased with increasing wind speed across all four seasons. Relationships between wind direction and PM2.5 concentrations varied across monitoring locations.
+The wind-enhanced regression model achieved the lowest MAE (3.698 µg/m³) and RMSE (10.645 µg/m³). However, incorporating wind predictors reduced MAE by only 0.336% and RMSE by 0.087% relative to the historical pollution regression model.
+These results suggest that although wind conditions are associated with observed PM2.5 concentrations, they provide limited additional predictive information beyond historical pollution concentrations and season under the models considered.
+
+## Limitations
+
+- Missing observations and unequal monitoring coverage may affect geographic comparisons and prediction performance.
+- Extreme AQI observations may influence logistic regression estimates.
+- Overall classification accuracy may obscure differences in predictive performance across less common AQI categories.
+- The regional PM2.5 and wind analysis is restricted to California, limiting the generalizability of these findings.
+- Associations between wind conditions and PM2.5 concentrations do not establish causal relationships.
+- Additional variables, including temperature, precipitation, wildfire activity, and emissions, may improve predictive performance.
+
+
+## Acknowledgments
+
+The data used in this project were obtained from the U.S. Environmental Protection Agency's AirData website.

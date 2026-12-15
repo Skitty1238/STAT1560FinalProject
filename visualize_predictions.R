@@ -1,4 +1,5 @@
-library(tidyverse)
+# Predictive visualization function definitions
+# Load tidyverse before calling these functions.
 
 #' Plot AQI episode persistence model performance
 #'
@@ -7,6 +8,13 @@ library(tidyverse)
 #'
 #' @param data A dataframe containing model and brier_score columns.
 #' @return A ggplot bar plot displaying model performance.
+#'
+#' @examples
+#' sample <- tibble(
+#'   model = c("Historical baseline", "Expanded logistic regression"),
+#'   brier_score = c(0.25, 0.20)
+#' )
+#' plot_episode_performance(sample)
 plot_episode_performance <- function(data) {
   plot <- ggplot(data, aes(x = reorder(model, -brier_score),
                            y = brier_score)) +
@@ -41,6 +49,17 @@ plot_episode_performance <- function(data) {
 #' @param optimized A dataframe containing optimized threshold
 #'   performance on testing observations.
 #' @return A grouped ggplot bar plot comparing classification thresholds.
+#'
+#' @examples
+#' default <- tibble(
+#'   model = "Expanded logistic regression",
+#'   accuracy = 0.65, sensitivity = 0.90, specificity = 0.40
+#' )
+#' optimized <- tibble(
+#'   threshold = 0.69, accuracy = 0.70,
+#'   sensitivity = 0.70, specificity = 0.70
+#' )
+#' plot_threshold_comparison(default, optimized)
 plot_threshold_comparison <- function(data, optimized) {
   # Construct label for the optimized classification threshold
   optimized_label <- sprintf(
@@ -137,6 +156,13 @@ plot_threshold_comparison <- function(data, optimized) {
 #'
 #' @param data A dataframe containing model and accuracy columns.
 #' @return A ggplot bar plot displaying classification accuracy.
+#'
+#' @examples
+#' sample <- tibble(
+#'   model = c("Persistence baseline", "National transition"),
+#'   accuracy = c(0.75, 0.78)
+#' )
+#' plot_transition_performance(sample)
 plot_transition_performance <- function(data) {
   plot <- ggplot(data, aes(x = reorder(model, accuracy),
                            y = accuracy * 100)) +
@@ -171,6 +197,15 @@ plot_transition_performance <- function(data) {
 #' @param model_name Character string specifying the prediction model
 #'   to display. Defaults to the regional and seasonal transition model.
 #' @return A ggplot heatmap displaying classification performance.
+#'
+#' @examples
+#' sample <- tibble(
+#'   model = "Regional and seasonal transition",
+#'   observed = c("Good", "Good", "Moderate", "Moderate"),
+#'   predicted = c("Good", "Moderate", "Good", "Moderate"),
+#'   n = c(8L, 2L, 3L, 7L)
+#' )
+#' plot_transition_confusion(sample)
 plot_transition_confusion <- function(
     data,
     model_name = "Regional and seasonal transition") {
@@ -268,6 +303,13 @@ plot_transition_confusion <- function(
 #'
 #' @param data A dataframe containing model, mae, and rmse columns.
 #' @return A faceted ggplot bar plot displaying prediction errors.
+#'
+#' @examples
+#' sample <- tibble(
+#'   model = c("Persistence baseline", "Historical pollution", "Wind-enhanced"),
+#'   mae = c(4, 3.8, 3.7), rmse = c(9, 8.5, 8.4)
+#' )
+#' plot_pm25_performance(sample)
 plot_pm25_performance <- function(data) {
   # Reshape prediction error metrics for comparison
   plot_data <- data %>%
@@ -316,114 +358,3 @@ plot_pm25_performance <- function(data) {
   
   return(plot)
 }
-
-# Import episode persistence model performance
-episode_results <- read_csv(
-  "data/results/episode_test_results.csv",
-  show_col_types = FALSE
-)
-
-# Import optimized classification threshold performance
-optimized_results <- read_csv(
-  "data/results/episode_optimized_test_results.csv",
-  show_col_types = FALSE
-)
-
-# Import AQI transition model performance
-transition_results <- read_csv(
-  "data/results/transition_test_results.csv",
-  show_col_types = FALSE
-)
-
-# Import AQI transition classification frequencies
-transition_confusion <- read_csv(
-  "data/results/transition_confusion.csv",
-  show_col_types = FALSE
-)
-
-# Import PM2.5 regression model performance
-pm25_results <- read_csv(
-  "data/results/pm25_test_results.csv",
-  show_col_types = FALSE
-)
-
-# Generate episode persistence visualization
-episode_plot <- plot_episode_performance(episode_results)
-
-# Generate classification threshold visualization
-threshold_plot <- plot_threshold_comparison(
-  episode_results,
-  optimized_results
-)
-
-# Generate AQI transition performance visualization
-transition_plot <- plot_transition_performance(
-  transition_results
-)
-
-# Generate AQI transition confusion matrix
-confusion_plot <- plot_transition_confusion(
-  transition_confusion
-)
-
-# Generate PM2.5 prediction performance visualization
-pm25_plot <- plot_pm25_performance(pm25_results)
-
-# Display prediction visualizations
-print(episode_plot)
-print(threshold_plot)
-print(transition_plot)
-print(confusion_plot)
-print(pm25_plot)
-
-# Create local figures directory
-dir.create(
-  "data/results/figures",
-  recursive = TRUE,
-  showWarnings = FALSE
-)
-
-# Save episode persistence performance visualization
-ggsave(
-  "data/results/figures/episode_performance.png",
-  plot = episode_plot,
-  width = 9,
-  height = 5,
-  dpi = 300
-)
-
-# Save classification threshold comparison
-ggsave(
-  "data/results/figures/threshold_comparison.png",
-  plot = threshold_plot,
-  width = 9,
-  height = 5,
-  dpi = 300
-)
-
-# Save AQI transition performance visualization
-ggsave(
-  "data/results/figures/transition_performance.png",
-  plot = transition_plot,
-  width = 9,
-  height = 5,
-  dpi = 300
-)
-
-# Save AQI transition prediction confusion matrix
-ggsave(
-  "data/results/figures/transition_confusion.png",
-  plot = confusion_plot,
-  width = 9,
-  height = 7,
-  dpi = 300
-)
-
-# Save PM2.5 prediction performance visualization
-ggsave(
-  "data/results/figures/pm25_performance.png",
-  plot = pm25_plot,
-  width = 9,
-  height = 7,
-  dpi = 300
-)

@@ -1,5 +1,5 @@
-library(tidyverse)
-library(lubridate)
+# PM2.5 and wind cleaning function definitions
+# Load tidyverse and lubridate before calling these functions.
 
 #' Load annual EPA daily datasets
 #'
@@ -8,7 +8,14 @@ library(lubridate)
 #'
 #' @param folder Character string specifying the raw data directory.
 #' @param years Numeric vector of years to retain.
-#' @return A data frame of combined EPA daily observations.
+#' @return A data frame with the 12 selected EPA columns: CBSA Name, Date Local,
+#'   State Code, County Code, Site Num, POC, Parameter Code, Sample Duration,
+#'   Event Type, Observation Percent, Arithmetic Mean, and Units of Measure.
+#'
+#' @examples
+#' \dontrun{
+#' load_epa_data("data/raw_pm25", 2010:2011)
+#' }
 load_epa_data <- function(folder, years) {
   # Identify CSV files in the specified folder
   files <- list.files(folder, full.names = TRUE)
@@ -47,36 +54,31 @@ load_epa_data <- function(folder, years) {
   return(data)
 }
 
-# Import PM2.5 observations from 2010 through 2020
-pm25_raw <- load_epa_data(
-  folder = "data/raw_pm25",
-  years = 2010:2020
-)
-
-# Import wind observations from 2010 through 2020
-wind_raw <- load_epa_data(
-  folder = "data/raw_wind",
-  years = 2010:2020
-)
-
-# Check dimensions of imported datasets
-dim(pm25_raw)
-dim(wind_raw)
-
-# Verify measurement units
-unique(pm25_raw$`Units of Measure`)
-unique(wind_raw$`Units of Measure`)
-
-# Identify exceptional event classifications
-unique(pm25_raw$`Event Type`)
-
 #' Standardize EPA daily datasets
 #'
 #' @description Renames variables, standardizes types, and constructs a unique
 #'   monitoring site identifier from padded state, county, and site codes.
 #'
 #' @param data A data frame of raw EPA daily observations.
-#' @return A data frame of standardized observations sorted by city, date, and site.
+#' @return A data frame with city, date, POC, parameter, duration, event,
+#'   completeness, value, units, and site columns, sorted by city, date, and site.
+#'
+#' @examples
+#' raw <- tibble(
+#'   `CBSA Name` = "Example, CA",
+#'   `Date Local` = "2019-01-01",
+#'   `State Code` = "6",
+#'   `County Code` = "1",
+#'   `Site Num` = "2",
+#'   POC = 1,
+#'   `Parameter Code` = 88101,
+#'   `Sample Duration` = "24 HOUR",
+#'   `Event Type` = "None",
+#'   `Observation Percent` = 100,
+#'   `Arithmetic Mean` = 12,
+#'   `Units of Measure` = "Micrograms/cubic meter (LC)"
+#' )
+#' standardize_epa_data(raw)
 standardize_epa_data <- function(data) {
   data <- data %>%
     # Rename variables
@@ -131,24 +133,6 @@ standardize_epa_data <- function(data) {
   return(data)
 }
 
-# Standardize both datasets
-pm25_clean <- standardize_epa_data(pm25_raw)
-wind_clean <- standardize_epa_data(wind_raw)
-
-# Inspect standardized datasets
-head(pm25_clean)
-head(wind_clean)
-
-# Examine missing values
-colSums(is.na(pm25_clean))
-colSums(is.na(wind_clean))
-
-# Identify PM2.5 sampling durations
-unique(pm25_clean$duration)
-
-# Verify wind parameter codes
-unique(wind_clean$parameter)
-
 #' Filter daily PM2.5 observations
 #'
 #' @description Retains 24-hour PM2.5 measurements with at least 75 percent
@@ -157,7 +141,16 @@ unique(wind_clean$parameter)
 #' @param data A standardized EPA PM2.5 data frame.
 #' @param require_city Logical value indicating whether a metropolitan area
 #'   assignment is required (default TRUE).
-#' @return A data frame of filtered PM2.5 observations.
+#' @return A data frame with city, date, site, POC, and value columns.
+#'
+#' @examples
+#' sample <- tibble(
+#'   city = "Example, CA", date = as.Date("2019-01-01"),
+#'   site = "06-001-0002", POC = 1L, parameter = 88101L,
+#'   duration = "24 HOUR", event = "None",
+#'   completeness = c(100, 50), value = c(12, 20)
+#' )
+#' filter_pm25_data(sample)
 filter_pm25_data <- function(data, require_city = TRUE) {
   data <- data %>%
     # Remove missing observations
@@ -179,17 +172,6 @@ filter_pm25_data <- function(data, require_city = TRUE) {
   return(data)
 }
 
-# Filter PM2.5 observations nationally, including
-# non-metropolitan monitoring sites
-pm25_filtered <- filter_pm25_data(
-  pm25_clean,
-  require_city = FALSE
-)
-
-# Check filtered observations
-dim(pm25_filtered)
-summary(pm25_filtered$value)
-
 #' Filter daily wind observations
 #'
 #' @description Retains resultant wind speed and direction measurements with
@@ -199,7 +181,17 @@ summary(pm25_filtered$value)
 #' @param data A standardized EPA wind data frame.
 #' @param require_city Logical value indicating whether a metropolitan area
 #'   assignment is required (default TRUE).
-#' @return A data frame of filtered wind speed and direction observations.
+#' @return A data frame with city, date, site, POC, parameter, and value columns.
+#'
+#' @examples
+#' sample <- tibble(
+#'   city = "Example, CA", date = as.Date("2019-01-01"),
+#'   site = "06-001-0002", POC = 1L,
+#'   parameter = c(61103L, 61104L), event = "None",
+#'   completeness = 100, value = c(10, 90),
+#'   units = c("Knots", "Degrees Compass")
+#' )
+#' filter_wind_data(sample)
 filter_wind_data <- function(data, require_city = TRUE) {
   data <- data %>%
     # Remove missing observations
@@ -230,47 +222,21 @@ filter_wind_data <- function(data, require_city = TRUE) {
   return(data)
 }
 
-# Filter wind observations nationally, including
-# non-metropolitan monitoring sites
-wind_filtered <- filter_wind_data(
-  wind_clean,
-  require_city = FALSE
-)
-
-# Retain wind speed observations and convert knots to meters per second
-wind_speed <- wind_filtered %>%
-  filter(parameter == 61103) %>%
-  mutate(value = value * 0.514444)
-
-# Retain wind direction observations
-wind_direction <- wind_filtered %>%
-  filter(parameter == 61104)
-
-# Examine unusually high wind speed observations
-wind_speed %>%
-  filter(value > 30) %>%
-  arrange(desc(value)) %>%
-  head(20)
-
-# Count observations above the provisional cutoff
-sum(wind_speed$value > 100)
-
-# Remove potentially erroneous extreme wind speeds
-wind_speed <- wind_speed %>%
-  filter(value <= 100)
-
-# Verify filtered distributions
-summary(wind_speed$value)
-summary(wind_direction$value)
-
 #' Aggregate daily PM2.5 observations by monitoring site
 #'
 #' @description Calculates the mean daily concentration and counts distinct
 #'   reporting instruments at each monitoring site.
 #'
 #' @param data A filtered EPA PM2.5 data frame.
-#' @return A data frame with one row per site and date, containing daily
-#'   PM2.5 concentrations and instrument counts.
+#' @return A data frame with one row per site and date, containing site, date,
+#'   city, pm25, and num_instruments.
+#'
+#' @examples
+#' sample <- tibble(
+#'   city = "Example, CA", date = as.Date("2019-01-01"),
+#'   site = "06-001-0002", POC = c(1L, 2L), value = c(10, 20)
+#' )
+#' aggregate_pm25_sites(sample)
 aggregate_pm25_sites <- function(data) {
   data <- data %>%
     # Calculate daily concentration at each monitoring site
@@ -285,21 +251,6 @@ aggregate_pm25_sites <- function(data) {
   return(data)
 }
 
-# Create site-level PM2.5 dataset
-pm25_site_daily <- aggregate_pm25_sites(
-  pm25_filtered
-)
-
-# Inspect site-level PM2.5 data
-head(pm25_site_daily)
-dim(pm25_site_daily)
-
-# Check for duplicate site-date combinations
-sum(duplicated(pm25_site_daily[c("site", "date")]))
-
-# Examine PM2.5 distribution
-summary(pm25_site_daily$pm25)
-
 #' Aggregate daily wind observations by monitoring site
 #'
 #' @description Averages wind speed and circular direction measurements,
@@ -307,8 +258,19 @@ summary(pm25_site_daily$pm25)
 #'
 #' @param speed A data frame of filtered wind speed observations in meters per second.
 #' @param direction A data frame of filtered wind direction observations in degrees.
-#' @return A data frame with one row per matched site and date, containing
-#'   speed, directional components, net speed, and estimated wind direction.
+#' @return A data frame with one row per matched site and date, containing site,
+#'   date, city, wind_speed, wind_north, wind_east, net_speed, and wind_direction.
+#'
+#' @examples
+#' speed <- tibble(
+#'   site = "06-001-0002", date = as.Date("2019-01-01"),
+#'   city = "Example, CA", value = 2
+#' )
+#' direction <- tibble(
+#'   site = "06-001-0002", date = as.Date("2019-01-01"),
+#'   value = c(350, 10)
+#' )
+#' aggregate_wind_sites(speed, direction)
 aggregate_wind_sites <- function(speed, direction) {
   # Calculate average wind speed at each site
   speed_site <- speed %>%
@@ -352,34 +314,21 @@ aggregate_wind_sites <- function(speed, direction) {
   return(data)
 }
 
-# Create site-level wind dataset
-wind_site_daily <- aggregate_wind_sites(
-  wind_speed,
-  wind_direction
-)
-
-# Inspect site-level wind observations
-head(wind_site_daily)
-dim(wind_site_daily)
-
-# Check for duplicate site-date combinations
-sum(duplicated(wind_site_daily[c("site", "date")]))
-
-# Examine wind distributions
-summary(wind_site_daily$wind_speed)
-summary(wind_site_daily$wind_direction)
-
-# Check missing values
-colSums(is.na(wind_site_daily))
-
 #' Aggregate PM2.5 observations by metropolitan area
 #'
 #' @description Calculates daily metropolitan PM2.5 concentrations by
 #'   weighting reporting monitoring sites equally.
 #'
 #' @param data A data frame of daily site-level PM2.5 concentrations.
-#' @return A data frame with one row per metropolitan area and date,
-#'   containing mean PM2.5 and the number of reporting sites.
+#' @return A data frame with one row per city and date, containing city, date,
+#'   pm25, and num_pm25_sites.
+#'
+#' @examples
+#' sample <- tibble(
+#'   city = "Example, CA", date = as.Date("2019-01-01"),
+#'   site = c("06-001-0002", "06-001-0003"), pm25 = c(10, 20)
+#' )
+#' aggregate_pm25(sample)
 aggregate_pm25 <- function(data) {
   data <- data %>%
     # Retain metropolitan observations
@@ -395,35 +344,23 @@ aggregate_pm25 <- function(data) {
   return(data)
 }
 
-# Create metropolitan PM2.5 dataset
-pm25_daily <- aggregate_pm25(pm25_site_daily)
-
-# Compare dataset dimensions
-dim(pm25_clean)
-dim(pm25_filtered)
-dim(pm25_site_daily)
-dim(pm25_daily)
-
-# Inspect metropolitan PM2.5 observations
-head(pm25_daily)
-
-# Count distinct metropolitan areas
-n_distinct(pm25_daily$city)
-
-# Check for duplicate city-date combinations
-sum(duplicated(pm25_daily[c("city", "date")]))
-
-# Examine PM2.5 concentration distribution
-summary(pm25_daily$pm25)
-
 #' Aggregate wind observations by metropolitan area
 #'
 #' @description Calculates daily metropolitan wind speed and vector
 #'   components, then estimates the net speed and wind direction.
 #'
 #' @param data A data frame of daily site-level wind measurements.
-#' @return A data frame with one row per metropolitan area and date,
-#'   containing wind measurements and reporting site counts.
+#' @return A data frame with one row per city and date, containing city, date,
+#'   wind_speed, wind_north, wind_east, num_wind_sites, net_speed, and wind_direction.
+#'
+#' @examples
+#' sample <- tibble(
+#'   city = "Example, CA", date = as.Date("2019-01-01"),
+#'   site = c("06-001-0002", "06-001-0003"),
+#'   wind_speed = c(2, 4),
+#'   wind_north = c(-2, -4), wind_east = 0
+#' )
+#' aggregate_wind(sample)
 aggregate_wind <- function(data) {
   data <- data %>%
     # Retain metropolitan observations
@@ -452,31 +389,6 @@ aggregate_wind <- function(data) {
   return(data)
 }
 
-# Create metropolitan wind dataset
-wind_daily <- aggregate_wind(wind_site_daily)
-
-# Compare dataset dimensions
-dim(wind_clean)
-dim(wind_filtered)
-dim(wind_site_daily)
-dim(wind_daily)
-
-# Inspect metropolitan wind observations
-head(wind_daily)
-
-# Count distinct metropolitan areas
-n_distinct(wind_daily$city)
-
-# Check for duplicate city-date combinations
-sum(duplicated(wind_daily[c("city", "date")]))
-
-# Examine wind speed and direction distributions
-summary(wind_daily$wind_speed)
-summary(wind_daily$wind_direction)
-
-# Check for missing values
-colSums(is.na(wind_daily))
-
 #' Combine site-level PM2.5 and wind observations
 #'
 #' @description Matches PM2.5 and wind measurements by monitoring site and
@@ -485,7 +397,20 @@ colSums(is.na(wind_daily))
 #'
 #' @param pm25 A data frame of daily site-level PM2.5 concentrations.
 #' @param wind A data frame of daily site-level wind measurements.
-#' @return A combined site-day data frame with PM2.5 and wind measurements.
+#' @return A site-day data frame retaining PM2.5 columns and matched wind columns
+#'   (excluding the duplicate city field), with state_code, wind_site_id, and year.
+#'
+#' @examples
+#' pm25 <- tibble(
+#'   site = c("06-001-0002", "06-001-0003"),
+#'   date = as.Date("2019-01-01"), city = "Example, CA",
+#'   pm25 = c(10, 20)
+#' )
+#' wind <- tibble(
+#'   site = "06-001-0002", date = as.Date("2019-01-01"),
+#'   city = "Example, CA", wind_speed = 2
+#' )
+#' combine_site_data(pm25, wind)
 combine_site_data <- function(pm25, wind) {
   data <- left_join(
     pm25,
@@ -506,69 +431,6 @@ combine_site_data <- function(pm25, wind) {
   return(data)
 }
 
-# Match site-level PM2.5 and wind observations
-pm25_wind_sites <- combine_site_data(
-  pm25_site_daily,
-  wind_site_daily
-)
-
-# Inspect combined dataset
-head(pm25_wind_sites)
-dim(pm25_wind_sites)
-
-# Examine missing values
-colSums(is.na(pm25_wind_sites))
-
-# Check for duplicate site-date observations
-sum(duplicated(pm25_wind_sites[c("site", "date")]))
-
-# Count matched observations nationally
-sum(!is.na(pm25_wind_sites$wind_speed))
-
-# Calculate matched monitoring site and date coverage by state
-state_coverage <- pm25_wind_sites %>%
-  group_by(state_code) %>%
-  summarise(
-    total_sites = n_distinct(site),
-    total_observations = n(),
-    matched_sites = n_distinct(
-      site[!is.na(wind_speed)]
-    ),
-    matched_observations = sum(
-      !is.na(wind_speed)
-    ),
-    matched_proportion = mean(
-      !is.na(wind_speed)
-    ),
-    .groups = "drop"
-  ) %>%
-  arrange(desc(matched_observations))
-
-# Examine the 15 states with the most matched observations
-head(state_coverage, 15)
-
-# Select California monitoring site observations
-california_data <- pm25_wind_sites %>%
-  filter(state_code == "06")
-
-# Examine statewide data coverage
-dim(california_data)
-n_distinct(california_data$site)
-
-# Count matched PM2.5 and wind observations
-sum(!is.na(california_data$wind_speed))
-
-# Examine annual coverage
-california_data %>%
-  group_by(year) %>%
-  summarise(
-    total_observations = n(),
-    matched_observations = sum(!is.na(wind_speed)),
-    matched_sites = n_distinct(site[!is.na(wind_speed)]),
-    matched_proportion = mean(!is.na(wind_speed)),
-    .groups = "drop"
-  )
-
 #' Add geographic metadata to California monitoring sites
 #'
 #' @description Imports coordinates and geographic information from annual
@@ -577,8 +439,16 @@ california_data %>%
 #'
 #' @param data A combined California PM2.5 and wind data frame.
 #' @param folder Character string specifying the raw PM2.5 data directory.
-#' @return A data frame with state, county, latitude, and longitude for
-#'   each matched site-date observation.
+#' @return A data frame retaining the input columns and appending state, county,
+#'   latitude, and longitude, where matching metadata exists.
+#'
+#' @examples
+#' \dontrun{
+#' sample <- tibble(
+#'   site = "06-001-0002", date = as.Date("2019-01-01")
+#' )
+#' add_geographic_metadata(sample, "data/raw_pm25")
+#' }
 add_geographic_metadata <- function(data, folder) {
   # Identify annual PM2.5 CSV files
   files <- list.files(folder, full.names = TRUE)
@@ -647,23 +517,6 @@ add_geographic_metadata <- function(data, folder) {
   return(data)
 }
 
-# Add geographic information to California dataset
-california_data <- add_geographic_metadata(
-  california_data,
-  folder = "data/raw_pm25"
-)
-
-# Inspect geographic variables
-california_data %>%
-  select(site, state, county, latitude, longitude) %>%
-  head()
-
-# Check missing geographic information
-colSums(is.na(california_data))
-
-# Check for duplicate site-date combinations
-sum(duplicated(california_data[c("site", "date")]))
-
 #' Create regional analytical variables
 #'
 #' @description Derives year and season, classifies wind origin into eight
@@ -671,8 +524,16 @@ sum(duplicated(california_data[c("site", "date")]))
 #'   cubic meter.
 #'
 #' @param data A site-level PM2.5 and wind data frame.
-#' @return A data frame with temporal variables, wind categories, and
-#'   elevated PM2.5 indicators.
+#' @return A data frame retaining the input columns (except any month column),
+#'   with year, season, wind_category, and elevated_pm25.
+#'
+#' @examples
+#' sample <- tibble(
+#'   site = c("06-001-0002", "06-001-0003"),
+#'   date = as.Date(c("2019-01-01", "2019-07-01")),
+#'   wind_direction = c(350, 90), pm25 = c(12, 40)
+#' )
+#' add_regional_variables(sample)
 add_regional_variables <- function(data) {
   data <- data %>%
     mutate(
@@ -705,46 +566,3 @@ add_regional_variables <- function(data) {
     arrange(site, date)
   return(data)
 }
-
-# Create regional analytical variables
-california_data <- add_regional_variables(california_data)
-
-# Identify observations with consecutive PM2.5 measurements
-prediction_coverage <- california_data %>%
-  group_by(site) %>%
-  arrange(date, .by_group = TRUE) %>%
-  mutate(
-    has_previous_day = as.integer(date - lag(date)) == 1,
-    has_next_day = as.integer(lead(date) - date) == 1
-  ) %>%
-  ungroup() %>%
-  filter(
-    has_previous_day,
-    has_next_day,
-    !is.na(wind_speed)
-  ) %>%
-  group_by(year) %>%
-  summarise(
-    usable_observations = n(),
-    usable_sites = n_distinct(site),
-    .groups = "drop"
-  )
-
-print(prediction_coverage)
-
-# Standardize site identifier to match the project design
-regional_data <- california_data %>%
-  rename(site_id = site)
-
-# Create output directory if necessary
-dir.create(
-  "data/cleaned",
-  recursive = TRUE,
-  showWarnings = FALSE
-)
-
-# Save cleaned California PM2.5 and wind dataset
-write_csv(
-  regional_data,
-  "data/cleaned/california_pm25_wind.csv"
-)

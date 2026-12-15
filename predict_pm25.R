@@ -1,15 +1,5 @@
-library(tidyverse)
-library(lubridate)
-
-# Import cleaned California PM2.5 and wind observations
-regional_data <- read_csv(
-  "data/cleaned/california_pm25_wind.csv",
-  show_col_types = FALSE
-)
-
-# Verify imported dataset
-dim(regional_data)
-head(regional_data)
+# PM2.5 prediction function definitions
+# Load tidyverse and lubridate before calling these functions.
 
 #' Prepare PM2.5 prediction data
 #'
@@ -22,6 +12,16 @@ head(regional_data)
 #' @return A list containing the complete prediction data frame (data),
 #'   training data from 2010–2017 (train), validation data from 2018
 #'   (validation), and testing data from 2019–2020 (test).
+#'
+#' @examples
+#' sample <- tibble(
+#'   site_id = "06-001-0002",
+#'   date = as.Date(c("2019-01-01", "2019-01-02", "2019-01-03")),
+#'   pm25 = c(10, 20, 30),
+#'   season = "Winter", wind_speed = 2,
+#'   wind_north = 0, wind_east = 2
+#' )
+#' prepare_prediction_data(sample)$data
 prepare_prediction_data <- function(data) {
   # Construct prediction variables
   data <- data %>%
@@ -76,44 +76,6 @@ prepare_prediction_data <- function(data) {
   ))
 }
 
-# Prepare PM2.5 prediction datasets
-pm25_split <- prepare_prediction_data(regional_data)
-
-# Extract individual prediction datasets
-pm25_prediction_data <- pm25_split$data
-train <- pm25_split$train
-validation <- pm25_split$validation
-test <- pm25_split$test
-
-# Examine prediction dataset dimensions
-dim(pm25_prediction_data)
-
-# Inspect predictors and response variables
-pm25_prediction_data %>%
-  select(
-    site_id,
-    date,
-    target_date,
-    prev_pm25,
-    pm25,
-    pm25_tomorrow,
-    wind_speed
-  ) %>%
-  head(10)
-
-# Examine missing values
-colSums(is.na(pm25_prediction_data))
-
-# Verify dataset sizes
-nrow(train)
-nrow(validation)
-nrow(test)
-
-# Verify chronological separation
-range(train$target_date)
-range(validation$target_date)
-range(test$target_date)
-
 #' Predict next-day PM2.5 concentrations
 #'
 #' @description Compares a persistence baseline, a historical pollution
@@ -129,6 +91,19 @@ range(test$target_date)
 #'   model (historical_model), fitted wind-enhanced regression model
 #'   (wind_model), a data frame of observed and predicted concentrations
 #'   (predictions), and a data frame of model performance metrics (results).
+#'
+#' @examples
+#' set.seed(1560)
+#' sample <- tibble(
+#'   pm25 = runif(40, 5, 30),
+#'   prev_pm25 = runif(40, 5, 30),
+#'   season = rep(c("Winter", "Spring", "Summer", "Fall"), 10),
+#'   wind_speed = runif(40, 1, 5),
+#'   wind_north = runif(40, -2, 2),
+#'   wind_east = runif(40, -2, 2)
+#' ) %>%
+#'   mutate(pm25_tomorrow = pm25 + rnorm(40))
+#' predict_pm25(sample[1:32, ], sample[33:40, ])$results
 predict_pm25 <- function(train, evaluation) {
   # Fit historical pollution regression model
   historical_model <- lm(
@@ -195,117 +170,3 @@ predict_pm25 <- function(train, evaluation) {
     results = results
   ))
 }
-
-# Train models and evaluate on 2018 validation observations
-pm25_validation <- predict_pm25(train, validation)
-
-# Examine validation regression models
-summary(pm25_validation$historical_model)
-summary(pm25_validation$wind_model)
-
-# Inspect validation predictions
-pm25_validation$predictions %>%
-  select(
-    site_id,
-    target_date,
-    pm25_tomorrow,
-    pred_baseline,
-    pred_historical,
-    pred_wind
-  ) %>%
-  head(10)
-
-# Compare validation performance
-print(pm25_validation$results)
-
-# Combine training and validation observations to fit final models
-final_train <- bind_rows(
-  train,
-  validation
-)
-
-# Evaluate final models on held-out 2019–2020 data
-pm25_test <- predict_pm25(
-  final_train,
-  test
-)
-
-# Examine final regression models
-summary(pm25_test$historical_model)
-summary(pm25_test$wind_model)
-
-# Inspect testing predictions
-pm25_test$predictions %>%
-  select(
-    site_id,
-    target_date,
-    pm25_tomorrow,
-    pred_baseline,
-    pred_historical,
-    pred_wind
-  ) %>%
-  head(10)
-
-# Compare testing performance
-print(pm25_test$results)
-
-# Display testing results with additional decimal precision
-print(
-  as.data.frame(pm25_test$results),
-  digits = 7
-)
-
-# Calculate percentage improvement attributable to wind predictors
-wind_improvement <- pm25_test$results %>%
-  summarise(
-    # Percentage reduction in mean absolute error
-    mae_improvement = 100 * (
-      mae[model == "Historical pollution"] -
-        mae[model == "Wind-enhanced"]
-    ) / mae[model == "Historical pollution"],
-    # Percentage reduction in root mean squared error
-    rmse_improvement = 100 * (
-      rmse[model == "Historical pollution"] -
-        rmse[model == "Wind-enhanced"]
-    ) / rmse[model == "Historical pollution"]
-  )
-
-# Examine percentage improvement
-print(wind_improvement)
-
-# Create local results directory
-dir.create(
-  "data/results",
-  recursive = TRUE,
-  showWarnings = FALSE
-)
-
-# Save validation model performance
-write_csv(
-  pm25_validation$results,
-  "data/results/pm25_validation_results.csv"
-)
-
-# Save testing model performance
-write_csv(
-  pm25_test$results,
-  "data/results/pm25_test_results.csv"
-)
-
-# Save individual validation predictions
-write_csv(
-  pm25_validation$predictions,
-  "data/results/pm25_validation_predictions.csv"
-)
-
-# Save individual testing predictions
-write_csv(
-  pm25_test$predictions,
-  "data/results/pm25_test_predictions.csv"
-)
-
-# Save percentage improvement attributable to wind
-write_csv(
-  wind_improvement,
-  "data/results/pm25_wind_improvement.csv"
-)

@@ -2,7 +2,7 @@ library(tidyverse)
 library(lubridate)
 library(testthat)
 
-# Load function definitions without running the full EPA analysis
+# Load function definitions
 project_root <- if (file.exists("predict_aqi.R")) "." else ".."
 source(file.path(project_root, "predict_aqi.R"))
 source(file.path(project_root, "predict_pm25.R"))
@@ -62,11 +62,11 @@ test_that("PM2.5 lags do not cross monitoring sites", {
   expect_equal(row$pm25_tomorrow, 120)
 })
 
-test_that("Incomplete wind measurements are excluded", {
+test_that("Incomplete wind measurements ar excluded", {
   expect_false(any(pm25_sample_data$site_id == "D"))
 })
 
-test_that("PM2.5 partitions use target date rather than observation date", {
+test_that("PM2.5 partitions use target date not observation date", {
   expect_equal(nrow(pm25_sample_split$train), 1)
   expect_equal(nrow(pm25_sample_split$validation), 4)
   expect_equal(nrow(pm25_sample_split$test), 1)
@@ -75,7 +75,7 @@ test_that("PM2.5 partitions use target date rather than observation date", {
   expect_true(all(year(pm25_sample_split$test$target_date) %in% 2019:2020))
 })
 
-# Create a full-rank artificial PM2.5 regression example with known outcomes.
+# Create PM2.5 regression example with known outcomes.
 set.seed(1560)
 pm25_model_train <- tibble(
   pm25 = runif(40, 5, 30),
@@ -89,7 +89,7 @@ pm25_model_train <- tibble(
 
 pm25_model_evaluation <- pm25_model_train %>% slice(1:4)
 
-test_that("Perfect PM2.5 predictions have zero MAE and RMSE", {
+test_that("Perfect PM2.5 predictions have 0 MAE and RMSE", {
   result <- predict_pm25(pm25_model_train, pm25_model_evaluation)
   expect_equal(result$results$mae, rep(0, 3), tolerance = 1e-8)
   expect_equal(result$results$rmse, rep(0, 3), tolerance = 1e-8)
@@ -109,7 +109,7 @@ test_that("PM2.5 error metrics match hand calculations", {
   expect_equal(result$results$rmse, rep(sqrt(5), 3), tolerance = 1e-8)
 })
 
-# AQI preparation now has its own function, so it can be tested independently.
+# AQI preparation testing
 aqi_sample <- tibble(
   cbsa_code = c(rep("A", 5), rep("B", 2)),
   date = as.Date(c(
@@ -129,7 +129,7 @@ test_that("AQI episode duration restarts after a gap or non-elevated day", {
                c(1L, 2L, 1L, 0L, 1L, 1L, 0L))
 })
 
-test_that("AQI next-day outcomes require consecutive dates within a CBSA", {
+test_that("AQI next-day outcomes require consecutive dates within CBSA", {
   expect_equal(
     aqi_sample_prepared$elevated_tomorrow,
     c(TRUE, NA, FALSE, TRUE, NA, FALSE, NA)
@@ -141,8 +141,8 @@ test_that("AQI next-day outcomes require consecutive dates within a CBSA", {
   expect_equal(aqi_sample_prepared$target_date, aqi_sample_prepared$date + 1)
 })
 
-# Each predictor combination has one continuing and one ending episode,
-# so the expected probability is 0.5 for every combination.
+# Each predictor combination has one continuing and ending episode,
+# so expected probability is 0.5 for every combination.
 episode_sample <- expand_grid(
   aqi = c(60, 90),
   episode_duration = c(1L, 3L),
@@ -209,7 +209,7 @@ test_that("Classification threshold metrics match hand calculations", {
   expect_equal(result$balanced_accuracy, c(0.75, 0.75))
 })
 
-# Construct transitions with known national and regional modal predictions.
+# transitions with known national and regional predictions.
 transition_sample_train <- tibble(
   category = c(rep("Good", 5), rep("Moderate", 3)),
   category_tomorrow = c("Good", "Good", "Good", "Moderate",
